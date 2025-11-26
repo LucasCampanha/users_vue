@@ -1,11 +1,53 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import RegisterView from '../views/RegisterView.vue'
+import LoginView from '../views/LoginView.vue'
+import UsersView from '../views/UsersView.vue'
+import axios from 'axios'
+
+function AdminAuth(to, from, next) {
+  if (localStorage.getItem('token') != undefined) {        
+        var req = {
+          headers: {
+            Authorization: "Bearer " + localStorage.getItem('token')
+          }
+        }
+
+        axios.post("http://localhost:8000/validate", {}, req)
+          .then(res => {
+            console.log(res);
+            next();
+          })
+          .catch(err => {
+            console.log(err);
+            next('/login');
+          });
+      }else{
+        next('/login');
+      }
+}
 
 const routes = [
   {
     path: '/',
     name: 'home',
     component: HomeView
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: RegisterView
+  },
+  {
+    path: '/admin/users',
+    name: 'users',
+    component: UsersView,
+    beforeEnter: AdminAuth
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: LoginView
   },
   {
     path: '/about',
